@@ -20,6 +20,38 @@ body {
   grid-template-columns: [sidebar] 320px [content] 1fr;
 }
 
+@media (max-width: 700px) {
+  body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  #sidebar {
+    grid-column: 1;
+    grid-row: 1;
+
+    position: static;
+    height: auto;
+    max-height: 60vh;
+  }
+
+  #content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #sidebar-contents {
+    min-height: auto;
+    padding-bottom: 24px;
+  }
+
+  #sidebar footer {
+    position: static;
+    width: auto;
+    margin-top: 24px;
+  }
+}
+
 #content {
   grid-column: content;
 
@@ -27,10 +59,11 @@ body {
 
   height: fit-content;
   width: 100%;
+  min-width: 0;
 }
 
 #content h1 {
-  font-size: 2vw;
+  font-size: clamp(1.25rem, 2vw, 2rem);
   font-weight: 700;
 }
 
@@ -63,6 +96,7 @@ table {
   border: 1px solid #808488;
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: fixed;
 
   width: 100%;
 }
@@ -111,13 +145,13 @@ th.sub {
 }
 
 table .stats {
-  width: calc((100vw - 320px - 4vw) * 0.75 - 12px - 2px);
+  width: calc(100% - 12px);
   margin: 6px;
 }
 
 thead .stats {
   margin: 0;
-  width: calc(100vw - 320px - 4vw - 19px);
+  width: 100%;
 }
 
 .stats > div {
@@ -319,7 +353,9 @@ thead .stats {
   position: sticky;
   top: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   height: 100vh;
+  min-width: 0;
 
   background: #101418;
 }
@@ -429,7 +465,7 @@ a {
 }
 
 #proposals > div, #editions > div {
-  width: calc((100vw - 320px - 4vw) / 2 - 24px);
+  min-width: 0;
 }
 
 #proposals > div > :first-child {
@@ -492,16 +528,13 @@ a {
   #proposals, #editions {
     grid-template-columns: 1fr;
   }
-
-  #proposals > div, #editions > div {
-    width: 100%;
-  }
 }
 
 #table-options {
   margin-bottom: 12px;
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 #sidebar h3 {
