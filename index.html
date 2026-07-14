@@ -18,6 +18,11 @@
 
       <hr>
 
+      <div id="runtime-types">
+      </div>
+
+      <hr>
+
       <div id="engines">
       </div>
 
@@ -141,6 +146,42 @@
       swc: 'transformers',
       sucrase: 'transformers'
     };
+
+    // Engines not listed here (eg transformers) are unaffected by the runtime type filter.
+    const runtimeTypes = {
+      v8: 'jit',
+      v8_exp: 'jit',
+      sm: 'jit',
+      sm_exp: 'jit',
+      jsc: 'jit',
+      jsc_exp: 'jit',
+      chakra: 'jit',
+      graaljs: 'jit',
+      graaljs_exp: 'jit',
+
+      hermes: 'interpreter',
+      qjs: 'interpreter',
+      qjs_ng: 'interpreter',
+      libjs: 'interpreter',
+      xs: 'interpreter',
+      rhino: 'interpreter',
+      engine262: 'interpreter',
+      boa: 'interpreter',
+      kiesel: 'interpreter',
+      nova: 'interpreter',
+      njs: 'interpreter',
+      bali: 'interpreter',
+
+      porffor: 'aot'
+    };
+
+    const runtimeTypeNames = {
+      jit: 'JIT',
+      interpreter: 'Interpreter',
+      aot: 'Ahead-of-time compiler'
+    };
+
+    const runtimeTypeOrder = [ 'jit', 'interpreter', 'aot' ];
 
     const niceEngineOrder = [ 'v8', 'v8_exp', 'jsc', 'jsc_exp', 'sm', 'sm_exp', 'hermes', 'qjs', 'qjs_ng', 'libjs', 'chakra', 'graaljs', 'graaljs_exp', 'xs', 'rhino', 'boa', 'kiesel', 'porffor', 'nova', 'njs', 'engine262', 'bali', 'babel', 'swc', 'sucrase' ];
 
@@ -505,6 +546,7 @@
           document.body.className = filterOutEngines.map(x => `no-stat-` + x).join(' ');
           updateHash();
           makeEngines();
+          makeRuntimeTypeFilters();
         };
 
         wrap.append(checkbox, label, ver);
@@ -554,6 +596,7 @@
             document.body.className = filterOutEngines.map(x => `no-stat-` + x).join(' ');
             updateHash();
             makeEngines();
+            makeRuntimeTypeFilters();
           };
 
           const header = document.createElement('h3');
@@ -573,6 +616,69 @@
       }
 
       el.append(container);
+    };
+
+    const makeRuntimeTypeFilters = () => {
+      const adjustStatsSizes = () => {
+        const amount = Object.keys(engines).filter(x => !filterOutEngines.includes(x)).length;
+
+        for (const el of document.querySelectorAll('.stats:not(.vertical) > div')) {
+          el.style.width = (el._percent / amount) + '%';
+        }
+      };
+
+      let enginesByType = {};
+      for (const engine in engines) {
+        const type = runtimeTypes[engine];
+        if (!type) continue;
+
+        if (!enginesByType[type]) enginesByType[type] = [];
+        enginesByType[type].push(engine);
+      }
+
+      const el = document.getElementById('runtime-types');
+      el.innerHTML = '';
+
+      const relevantTypes = runtimeTypeOrder.filter(type => enginesByType[type]?.length);
+      if (!relevantTypes.length) return;
+
+      const header = document.createElement('h3');
+      header.textContent = 'Runtime type';
+      el.append(header);
+
+      for (const type of relevantTypes) {
+        const typeEngines = enginesByType[type];
+
+        const id = 'filter-runtime-type-' + type;
+        const wrap = document.createElement('div');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = id;
+        checkbox.checked = typeEngines.every(x => !filterOutEngines.includes(x));
+        if (!checkbox.checked) checkbox.indeterminate = typeEngines.some(x => !filterOutEngines.includes(x));
+
+        const label = document.createElement('label');
+        label.textContent = runtimeTypeNames[type];
+        label.title = typeEngines.map(x => names[x] ?? x).join(', ');
+        label.setAttribute('for', id);
+
+        checkbox.oninput = () => {
+          for (const x of typeEngines) {
+            if (checkbox.checked) filterOutEngines = filterOutEngines.filter(y => y !== x);
+              else if (!filterOutEngines.includes(x)) filterOutEngines.push(x);
+          }
+
+          adjustStatsSizes();
+          document.body.className = filterOutEngines.map(x => `no-stat-` + x).join(' ');
+          updateHash();
+          makeEngines();
+          makeRuntimeTypeFilters();
+        };
+
+        wrap.append(checkbox, label);
+        el.append(wrap);
+      }
     };
 
     const updateFooter = () => {
@@ -618,6 +724,7 @@
       editions = meta.editions;
 
       makeEngines();
+      makeRuntimeTypeFilters();
       updateFooter();
       navigate(cwd);
     })();
