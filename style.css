@@ -399,6 +399,25 @@ thead .stats {
   user-select: all;
 }
 
+#runtime-types h3 {
+  margin-bottom: 6px;
+}
+
+#runtime-types > div:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+#runtime-types input {
+  margin-right: 4px;
+  vertical-align: baseline;
+}
+
+#runtime-types label {
+  font-weight: 600;
+  font-size: 1em;
+  vertical-align: text-top;
+}
+
 a {
   color: #b0b4b8;
   /* text-decoration: underline dashed #b0b4b8; */
